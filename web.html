@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SUPER SONIC AI • Pet Health & Community</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-main:      #111111;
+      --bg-card:      #1a1a1a;
+      --accent:       #ffb04d;
+      --accent-glow:  rgba(255, 176, 77, 0.18);
+      --text:         #f5e9d4;
+      --text-light:   #c9b8a0;
+      --danger:       #ff6b6b;
+      --safe:         #77dd77;
+      --border:       #2a2a2a;
+    }
+
+    * { box-sizing: border-box; margin:0; padding:0; }
+    
+    body {
+      background: var(--bg-main);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background-image: 
+        radial-gradient(circle at 25% 40%, rgba(255,176,77,0.02) 5%, transparent 5%),
+        radial-gradient(circle at 75% 60%, rgba(255,176,77,0.02) 5%, transparent 5%);
+      background-size: 60px 60px;
+    }
+
+    header {
+      text-align: center;
+      padding: 3rem 1rem 2rem;
+      width: 100%;
+      background: linear-gradient(to bottom, rgba(26,26,26,0.9), transparent);
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.2rem;
+      color: var(--text);
+      letter-spacing: 1px;
+      text-shadow: 0 0 8px var(--accent-glow);
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      font-size: 1.3rem;
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    .container {
+      max-width: 960px;
+      padding: 2rem;
+      flex: 1;
+      width: 100%;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 16px;
+      padding: 2.5rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px var(--accent-glow);
+      border: 1px solid rgba(255,176,77,0.1);
+      position: relative;
+      margin-bottom: 3rem;
+    }
+
+    .card::before {
+      content: "🐾";
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      font-size: 2.5rem;
+      opacity: 0.08;
+      color: var(--accent);
+    }
+
+    .inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    input {
+      flex: 1;
+      min-width: 280px;
+      padding: 1.2rem 1.6rem;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,176,77,0.15);
+      border-radius: 12px;
+      color: var(--text);
+      font-size: 1.1rem;
+      outline: none;
+      transition: all 0.3s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+
+    input::placeholder {
+      color: var(--text-light);
+    }
+
+    button {
+      background: linear-gradient(135deg, var(--accent), #e69f3a);
+      color: #1a1a1a;
+      border: none;
+      padding: 1.2rem 4rem;
+      border-radius: 12px;
+      font-size: 1.2rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: block;
+      margin: 0 auto;
+      box-shadow: 0 8px 20px var(--accent-glow);
+      transition: all 0.3s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px var(--accent-glow);
+    }
+
+    #results {
+      margin-top: 3rem;
+    }
+
+    .result-item {
+      background: rgba(255,255,255,0.02);
+      border-radius: 14px;
+      padding: 2rem;
+      margin-bottom: 1.8rem;
+      border: 1px solid rgba(255,176,77,0.08);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+      position: relative;
+    }
+
+    .result-item::after {
+      content: "🐕";
+      position: absolute;
+      bottom: 15px;
+      right: 20px;
+      font-size: 2.2rem;
+      opacity: 0.05;
+      color: var(--accent);
+    }
+
+    .animal-name {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--accent);
+      margin-bottom: 1.2rem;
+      letter-spacing: 0.5px;
+    }
+
+    .symptoms {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .symptom-tag {
+      background: rgba(255,176,77,0.08);
+      color: var(--text);
+      padding: 0.8rem 1.4rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255,176,77,0.2);
+      font-size: 1.05rem;
+      box-shadow: 0 2px 6px var(--accent-glow);
+    }
+
+    .warning {
+      background: rgba(255,107,107,0.12);
+      border: 1px solid var(--danger);
+      color: #ffd4d4;
+      padding: 1.2rem;
+      border-radius: 12px;
+      margin-top: 1.5rem;
+      text-align: center;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 12px rgba(255,107,107,0.15);
+    }
+
+    /* Social Feed Styles */
+    .create-post {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .post-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .post-btn {
+      background: var(--accent);
+      color: #1a1a1a;
+      border: none;
+      padding: 0.8rem 2rem;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .post-btn:hover { background: #ff9e44; }
+    .post-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .post {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 1.8rem;
+      overflow: hidden;
+    }
+
+    .post-header {
+      padding: 1.2rem 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #333;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .post-username { font-weight: 600; font-size: 1.1rem; }
+    .post-time { color: var(--text-light); font-size: 0.85rem; }
+
+    .post-content {
+      padding: 0 1.4rem 1.4rem;
+    }
+
+    .post-image {
+      max-width: 100%;
+      display: block;
+      border-radius: 8px;
+      margin: 1rem 0;
+    }
+
+    .post-actions-bar {
+      display: flex;
+      justify-content: space-around;
+      padding: 1rem 1.4rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: color 0.2s;
+    }
+
+    .action-btn.liked { color: #ff6b6b; }
+
+    .no-posts {
+      text-align: center;
+      color: var(--text-light);
+      padding: 4rem 1rem;
+      font-size: 1.1rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-light);
+      font-size: 1rem;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+    
+<header>
+  <h1>SUPER SONIC AI</h1>
+  <div class="subtitle">Elegant Pet Health Diagnostic Engine ⚡🐾</div>
+</header>
+
+<div class="container">
+  <!-- Diagnostic Tool Card -->
+  <div class="card">
+    <div class="inputs">
+      <input type="text" id="animal" placeholder="Animal (e.g., dog, cat, lion...)">
+      <input type="text" id="condition" placeholder="Disease / Symptom (e.g., fever, diarrhea...)">
+    </div>
+
+    <button onclick="searchDiagnostic()">Analyze Patterns ⚡</button>
+
+    <div id="results"></div>
+  </div>
+
+  <!-- Social Feed Section -->
+  <div class="card">
+    <h2 style="font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--accent); margin-bottom: 1.5rem; text-align: center;">Pet Community Feed</h2>
+
+    <div class="create-post">
+      <textarea id="postText" placeholder="Share your pet moment... 🐾"></textarea>
+      <div class="post-actions">
+        <input type="file" id="postImage" accept="image/*" style="color:var(--text-light);"/>
+        <button class="post-btn" id="submitPost" disabled>Post</button>
+      </div>
+    </div>
+
+    <div id="postsContainer">
+      <p class="no-posts">No posts yet — be the first to share your pet! 🐶🐱</p>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Developed by Ashvanth, Krithick & Deepshika • V5.0 Elegant Edition 💫
+</footer>
+
+<script>
+// === Diagnostic Part ===
+const database = [
+    {"AnimalName": "Dog", "disease1": "Fever", "desease2": "Diarrhea", "symptoms3": "Vomiting", "symptoms4": "Weight loss", "symptoms5": "Dehydration", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Fever", "desease2": "Diarrhea", "symptoms3": "Coughing", "symptoms4": "Tiredness", "symptoms5": "Pains", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Fever", "desease2": "Diarrhea", "symptoms3": "Coughing", "symptoms4": "Vomiting", "symptoms5": "Anorexia", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Fever", "desease2": "Difficulty breathing", "symptoms3": "Coughing", "symptoms4": "Lethargy", "symptoms5": "Sneezing", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Fever", "desease2": "Diarrhea", "symptoms3": "Coughing", "symptoms4": "Lethargy", "symptoms5": "Blue Eye", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Fever", "desease2": "Respiratory distress", "symptoms3": "Seizuers", "symptoms4": "Hyperesthesia", "symptoms5": "Sudden death", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Ulcers", "desease2": "Diarrhea", "symptoms3": "Poor Appetite", "symptoms4": "Tarry Stool", "symptoms5": "Enlarged lymph nodes", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Facial Swelling", "desease2": "Bloody Drool", "symptoms3": "Foul Breath", "symptoms4": "Unable To Eat", "symptoms5": "Lossened Teeth", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Fever", "desease2": "Difficulty breathing", "symptoms3": "Thrist and urination", "symptoms4": "Weight loss", "symptoms5": "Enlarged lymph nodes or Swelling", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Swelling on leg", "desease2": "Painfull", "symptoms3": "Nasal Discharge", "symptoms4": "Broken Bones", "symptoms5": "Nasal Discharge", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Short term lethargy", "desease2": "Loss of appetite", "symptoms3": "Weekness in the back legs", "symptoms4": "Rapid Heart Rate", "symptoms5": "Week pulse", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Swollen lymph nodes", "desease2": "Difficulty walking", "symptoms3": "Back Pain", "symptoms4": "Lethargy", "symptoms5": "Vaginal Discharge", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Fever", "desease2": "Diarrhea", "symptoms3": "Abdominal pain", "symptoms4": "Stiffness", "symptoms5": "Severe weekness and depression", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Fever", "desease2": "Loss of appetite", "symptoms3": "Reduce Energy", "symptoms4": "Lameness", "symptoms5": "Swelling of joints", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Fever", "desease2": "Chronic eye inflamation", "symptoms3": "Poor Appetite", "symptoms4": "Lethargy", "symptoms5": "Neurologic abnormalities", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Fever", "desease2": "Swelling of face or leg", "symptoms3": "Poor Appetite", "symptoms4": "Depression", "symptoms5": "Pains", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Diarrhea with muscus", "desease2": "Tensemus", "symptoms3": "Watery Stool", "symptoms4": "Flatulence", "symptoms5": "Pains", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Strong cough", "desease2": "Runny nose", "symptoms3": "Sneezing", "symptoms4": "Lethargy", "symptoms5": "Loss of appettite", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Fever", "desease2": "Inflammed eye", "symptoms3": "Coughing", "symptoms4": "Depression", "symptoms5": "Limping", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Fever", "desease2": "Difficulty breathing", "symptoms3": "Coughing", "symptoms4": "Eye and Skin change", "symptoms5": "Unable to exercise", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Fever", "desease2": "Loss of appetite", "symptoms3": "Coughing", "symptoms4": "Lethargy", "symptoms5": "Joint Pain", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Lesions in the nasal cavity", "desease2": "Lesions on nose", "symptoms3": "Nose Bleeds", "symptoms4": "Noisy Breathing", "symptoms5": "Lesions on nose", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Hair loss", "desease2": "Dandruff", "symptoms3": "Darkened skin", "symptoms4": "Crusting of the skin", "symptoms5": "Ulcerated skin", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Greenish-yellow nasal discharge", "desease2": "Lack of pigmentation", "symptoms3": "Sneezing", "symptoms4": "Lethargy", "symptoms5": "Pain on face", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Fever", "desease2": "Diarrhea", "symptoms3": "Poor Appetite", "symptoms4": "Weight loss", "symptoms5": "Vomitting", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Jaundice", "desease2": "Pneumonia", "symptoms3": "Lession on the skin", "symptoms4": "pain", "symptoms5": "Vomitting", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Poor coat apperence", "desease2": "Diarrhea", "symptoms3": "Vomiting", "symptoms4": "Weight loss", "symptoms5": "Dehydration", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Watering", "desease2": "No appp", "symptoms3": "Vomiting", "symptoms4": "Lethargy", "symptoms5": "Dehydration", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Straining", "desease2": "Diarrhea", "symptoms3": "Vomiting", "symptoms4": "Weight loss", "symptoms5": "Blindness", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Upset stomach", "desease2": "Diarrhea", "symptoms3": "Vomiting", "symptoms4": "Muscle pain", "symptoms5": "Muscle stiffness", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Upset stomach", "desease2": "Diarrhea", "symptoms3": "Coughing", "symptoms4": "Weight loss", "symptoms5": "Anaemia", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Allergic Reaction", "desease2": "Poor appetite", "symptoms3": "Coughing", "symptoms4": "Weight loss", "symptoms5": "Distended chest", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Fever", "desease2": "Anoxeria", "symptoms3": "Weight loss", "symptoms4": "Lethargy", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "Dog", "disease1": "Limping", "desease2": "Willnot run to jump", "symptoms3": "Swelling", "symptoms4": "Week legs", "symptoms5": "Pain on leg", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Fever", "desease2": "Eye ulcer", "symptoms3": "Congestion", "symptoms4": "Depression", "symptoms5": "Pink eye", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Pnemonia", "desease2": "Loss of appetite", "symptoms3": "Eye disharge", "symptoms4": "Lameness", "symptoms5": "Arthritis", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Fever", "desease2": "Seizures", "symptoms3": "Hydrophobia", "symptoms4": "Jaw is dropped", "symptoms5": "Shyness or aggression", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Bloody Urine", "desease2": "Diffculty breathing", "symptoms3": "Vomiting", "symptoms4": "Weight loss", "symptoms5": "Anorexia", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Loss of eat", "desease2": "Difficulty in breathing", "symptoms3": "Swelling", "symptoms4": "Lameness", "symptoms5": "Neurologic abnormalities", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Dark or black face", "desease2": "Diarrhea", "symptoms3": "Vomiting", "symptoms4": "Blood in faces", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Jaundice", "desease2": "Difficulty in breathing", "symptoms3": "Seizuers", "symptoms4": "Lethargy", "symptoms5": "Pale gums", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Appetite varies", "desease2": "Diarrhea", "symptoms3": "Vomiting", "symptoms4": "Weight loss", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Loss of eat", "desease2": "Fell unwell", "symptoms3": "Lethargy", "symptoms4": "Weight loss", "symptoms5": "Skin issue", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Sickness", "desease2": "Loss of appetite", "symptoms3": "Vomiting", "symptoms4": "Weight loss", "symptoms5": "Raised growth or bump", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Nasal Bleeding", "desease2": "Diffulty chewing", "symptoms3": "Swelling", "symptoms4": "Weight loss", "symptoms5": "Anorexia", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Ulcers", "desease2": "Lesions", "symptoms3": "Scabs", "symptoms4": "Lumps", "symptoms5": "Bumps(black,grey or red)", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Gasc", "desease2": "Loss of appetite", "symptoms3": "Blood in stool", "symptoms4": "Stomach growling", "symptoms5": "Black stool", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Shaking head", "desease2": "Scartching ear", "symptoms3": "Black on ear", "symptoms4": "Bad smell", "symptoms5": "Red and inflammation ear", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Attacks", "desease2": "Loss of appetite", "symptoms3": "Coughing", "symptoms4": "Weight loss", "symptoms5": "Periodic vommiting", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Blood stool", "desease2": "Diarrhea", "symptoms3": "Coughing", "symptoms4": "Weight loss", "symptoms5": "Anemia", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Nasal discharge", "desease2": "Nosebleeds", "symptoms3": "inflamed nostrils", "symptoms4": "Sneezing", "symptoms5": "Lound breathing", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Polyuria", "desease2": "Loss of appetite", "symptoms3": "Vomiting", "symptoms4": "Weight loss", "symptoms5": "Polydipsa", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Exessive Urination", "desease2": "Change in gait", "symptoms3": "Vomiting", "symptoms4": "Weight loss", "symptoms5": "Inability to jump", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Convulsion", "desease2": "Loss of consciousness", "symptoms3": "chewing", "symptoms4": "Twitching", "symptoms5": "Salivating", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Wheezing", "desease2": "Rapid Breathing", "symptoms3": "Coughing", "symptoms4": "Swallowing", "symptoms5": "Effort to breath", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Jaundice", "desease2": "Weekness", "symptoms3": "Lethargy", "symptoms4": "Weight loss", "symptoms5": "Anorexia", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Lession on cat skin", "desease2": "Dandruff in cat coat", "symptoms3": "Red patches", "symptoms4": "Hair loss", "symptoms5": "Skin issue", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Lethargy", "desease2": "Diarrhea", "symptoms3": "Vomiting", "symptoms4": "Discharge from eye", "symptoms5": "Anorexia", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Skin irritation", "desease2": "Scartching", "symptoms3": "Lethargy", "symptoms4": "Hair loss", "symptoms5": "Excessive grooming", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Floopy muscle", "desease2": "Speech delay", "symptoms3": "Intellectual disability", "symptoms4": "Walking problem", "symptoms5": "Eye movements", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Sensitivity to bright light", "desease2": "Disharge from affected eye", "symptoms3": "Inflammation", "symptoms4": "Clouded cornea", "symptoms5": "Rubbing eye", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Fever", "desease2": "Diarrhea", "symptoms3": "Vomiting", "symptoms4": "Cramps", "symptoms5": "Dehydration", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Tenderness", "desease2": "Erythema", "symptoms3": "Swelling", "symptoms4": "Scartch", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Fever", "desease2": "Diarrhea", "symptoms3": "Vomiting", "symptoms4": "Salivation", "symptoms5": "Decrease appetite", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Scaly patches of skin", "desease2": "Sore", "symptoms3": "Scabs", "symptoms4": "Scartch", "symptoms5": "Hair loss", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Fatty stool", "desease2": "Diarrhea", "symptoms3": "Vomiting", "symptoms4": "Weight loss", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Nausea", "desease2": "Loss of appetite", "symptoms3": "Vomiting", "symptoms4": "Firm", "symptoms5": "Distended stomach", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Fever", "desease2": "Swelling in the bite area", "symptoms3": "Lethargy", "symptoms4": "Limp", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Fever", "desease2": "Loss of appetite", "symptoms3": "Eyeproblem", "symptoms4": "Liver disease", "symptoms5": "Nuerological", "Dangerous": "Yes"},
+    {"AnimalName": "cat", "disease1": "Fever", "desease2": "Mild sneezing", "symptoms3": "Coughing", "symptoms4": "Nasal", "symptoms5": "Ocular discharge", "Dangerous": "Yes"},
+    {"AnimalName": "Rabbit", "disease1": "Most often none", "desease2": "Sneezing", "symptoms3": "Nasal Discharge", "symptoms4": "Dyspnea", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "Rabbit", "disease1": "Fever", "desease2": "Diarrhea", "symptoms3": "Vomiting", "symptoms4": "Blood from mouth", "symptoms5": "Shock", "Dangerous": "Yes"},
+    {"AnimalName": "Rabbit", "disease1": "Discomfort", "desease2": "Diarrhea", "symptoms3": "Dry or dull hair", "symptoms4": "Grinding teeth", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "Rabbit", "disease1": "Loss of appetite", "desease2": "Swelling", "symptoms3": "Nasal Discharge", "symptoms4": "Blindness", "symptoms5": "Lethargy", "Dangerous": "Yes"},
+    {"AnimalName": "Rabbit", "disease1": "Rhinitis", "desease2": "Pneumonia", "symptoms3": "abscessess", "symptoms4": "Torticollis", "symptoms5": "Septicemia", "Dangerous": "Yes"},
+    {"AnimalName": "Rabbit", "disease1": "Fever", "desease2": "Diarrhea", "symptoms3": "Enteritis", "symptoms4": "Weight loss", "symptoms5": "Stomach cramps", "Dangerous": "Yes"},
+    {"AnimalName": "Rabbit", "disease1": "Immediate death", "desease2": "Difficulty in breathing", "symptoms3": "Blue colored lip", "symptoms4": "Bloody discharge", "symptoms5": "Neurologic abnormalities", "Dangerous": "Yes"},
+    {"AnimalName": "Rabbit", "disease1": "Fever", "desease2": "Pox lession on skin", "symptoms3": "Skin reashes", "symptoms4": "Nasal discharge", "symptoms5": "Mortality varies", "Dangerous": "Yes"},
+    {"AnimalName": "Rabbit", "disease1": "Red on affected area", "desease2": "Horny growth", "symptoms3": "Wart-like growth", "symptoms4": "Red skin", "symptoms5": "Lesions on ear", "Dangerous": "Yes"},
+    {"AnimalName": "Rabbit", "disease1": "Fever", "desease2": "Chills", "symptoms3": "Skin ulcer", "symptoms4": "Exhaustion", "symptoms5": "Swollen and painfull", "Dangerous": "Yes"},
+    {"AnimalName": "Rabbit", "disease1": "Watering Diarrhea", "desease2": "Depression", "symptoms3": "Emaciation", "symptoms4": "Ruffled Coat", "symptoms5": "Lethargy", "Dangerous": "Yes"},
+    {"AnimalName": "cow", "disease1": "loss in weight", "desease2": "emaciation", "symptoms3": "loss of appetite", "symptoms4": "Weakness", "symptoms5": "diarrhoea", "Dangerous": "Yes"},
+    {"AnimalName": "chicken", "disease1": "loss of appetite", "desease2": "diarrhea", "symptoms3": "swollen purple wattle", "symptoms4": "Swollen comb", "symptoms5": "Lameness", "Dangerous": "Yes"},
+    {"AnimalName": "chicken", "disease1": "loss of appetite", "desease2": "diarrhea", "symptoms3": "ruffled feathers", "symptoms4": "Weight loss", "symptoms5": "Inability to absorb nutrients", "Dangerous": "Yes"},
+    {"AnimalName": "chicken", "disease1": "egg production decreases", "desease2": "stunted growth", "symptoms3": "Blindness", "symptoms4": "Distinctive bumps", "symptoms5": "Facial swelling", "Dangerous": "Yes"},
+    {"AnimalName": "chicken", "disease1": "loss of appetite", "desease2": "thirst", "symptoms3": "ruffled feathers", "symptoms4": "Closed eyes", "symptoms5": "Diarrhea", "Dangerous": "Yes"},
+    {"AnimalName": "cow", "disease1": "Fever", "desease2": "weakened legs", "symptoms3": "los of the ability to walk", "symptoms4": "Mammary glads", "symptoms5": "Fluif filled blisters", "Dangerous": "Yes"},
+    {"AnimalName": "cow", "disease1": "Fever", "desease2": "weakened legs", "symptoms3": "los of the ability to walk", "symptoms4": "Weight loss", "symptoms5": "Lameness", "Dangerous": "Yes"},
+    {"AnimalName": "cattle", "disease1": " abortion at the end of gestation", "desease2": "Fatigue", "symptoms3": "weak calves", "symptoms4": "Join pains", "symptoms5": "Swelling of internal organs", "Dangerous": "Yes"},
+    {"AnimalName": "mammal", "disease1": "swollen", "desease2": "red-colored", "symptoms3": "hot udder", "symptoms4": "Milk getting out more watery", "symptoms5": "Milk getting out more thick", "Dangerous": "Yes"},
+    {"AnimalName": "Cattle", "disease1": "Fever", "desease2": "Distress", "symptoms3": "Trembling", "symptoms4": "Staggering", "symptoms5": "Convulsion", "Dangerous": "Yes"},
+    {"AnimalName": "Cattle", "disease1": "Fever", "desease2": "Animal become lame", "symptoms3": "Prostrat", "symptoms4": "Painfull Swalling", "symptoms5": "Lameness", "Dangerous": "Yes"},
+    {"AnimalName": "Cattle", "disease1": "Fever", "desease2": "Difficulty in breathing", "symptoms3": "Dribbling of saliva", "symptoms4": "Inability of Swalllon Feeding", "symptoms5": "Moist and painfull", "Dangerous": "Yes"},
+    {"AnimalName": "Cattle", "disease1": "Fluif Faeces on blood and muscle", "desease2": "Sudden Death", "symptoms3": "Blooody Fluid", "symptoms4": "Red Diarrhea", "symptoms5": "Faeces are streake with blood", "Dangerous": "Yes"},
+    {"AnimalName": "Cattle", "disease1": "Fever", "desease2": "Pneumonia", "symptoms3": "Stand with head droping", "symptoms4": "Weight loss", "symptoms5": "Abnormal behaviour", "Dangerous": "Yes"},
+    {"AnimalName": "Cattle", "disease1": "Fever", "desease2": "Slightly Swollen", "symptoms3": "Lession on the skin", "symptoms4": "Milky Hard", "symptoms5": "Papules appear on teats anad udder", "Dangerous": "Yes"},
+    {"AnimalName": "Cattle", "disease1": "Fever", "desease2": "Dull", "symptoms3": "Hind quarted soil", "symptoms4": "Animal stop feed", "symptoms5": "Decrease in milk production", "Dangerous": "Yes"},
+    {"AnimalName": "Cattle", "disease1": "Severe", "desease2": "Diarrhea", "symptoms3": "Blood on faces", "symptoms4": "Appetite", "symptoms5": "Milk reduce", "Dangerous": "Yes"},
+    {"AnimalName": "Cattle", "disease1": "Fever", "desease2": "Depression", "symptoms3": "Relunctance to move", "symptoms4": "Salivation", "symptoms5": "Nasal Discharge", "Dangerous": "Yes"},
+    {"AnimalName": "Cattle", "disease1": "Normal appetite", "desease2": "Diarrhea", "symptoms3": "Swelling may occur under jaw", "symptoms4": "Weight loss", "symptoms5": "Drop in milk production", "Dangerous": "Yes"},
+    {"AnimalName": "Cattle", "disease1": "Swelling on leg", "desease2": "Heat", "symptoms3": "Hardness", "symptoms4": "Redness", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "Cattle", "disease1": "Inability to stand", "desease2": "Diarrhea", "symptoms3": "Bottle Jaw", "symptoms4": "Pot belly", "symptoms5": "Dry Hair coat", "Dangerous": "Yes"},
+    {"AnimalName": "Cattle", "disease1": "Excitability", "desease2": "Nervousness", "symptoms3": "loss of appetite", "symptoms4": "Hyper sensitivity", "symptoms5": "Weakness", "Dangerous": "Yes"},
+    {"AnimalName": "Cattle", "disease1": "Fever", "desease2": "Depression", "symptoms3": "Attack", "symptoms4": "Bite other animals", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "Cattle", "disease1": "Fever", "desease2": "Difficulty in breathing", "symptoms3": "Coughing", "symptoms4": "Painfull", "symptoms5": "Eye become dull", "Dangerous": "Yes"},
+    {"AnimalName": "Cattle", "disease1": "Fever", "desease2": "Ulcer on gum", "symptoms3": "Red eye", "symptoms4": "Yellowish Discharge", "symptoms5": "Bloody Diarrhea", "Dangerous": "Yes"},
+    {"AnimalName": "Cattle", "disease1": "Fever", "desease2": "Diarrhea", "symptoms3": "Coughing", "symptoms4": "Consistency of milk", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "Cattle", "disease1": "Animal gets uneasy", "desease2": "Difficulty in breathing", "symptoms3": "Difficult in respiration", "symptoms4": "Excessive production", "symptoms5": "Stamping And pedding of hind eye", "Dangerous": "Yes"},
+    {"AnimalName": "Horse", "disease1": "Fever", "desease2": "Chills", "symptoms3": "Severe colic", "symptoms4": "Weakness", "symptoms5": "Anorexia", "Dangerous": "Yes"},
+    {"AnimalName": "Horse", "disease1": "Fever", "desease2": "Body stiffness", "symptoms3": "Lethargy", "symptoms4": "Severe inflammation", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "Horse", "disease1": "Sickness", "desease2": "Diarrhea", "symptoms3": "Weight loss", "symptoms4": "Nausea", "symptoms5": "Dehydration", "Dangerous": "Yes"},
+    {"AnimalName": "Horse", "disease1": "Sudden death", "desease2": "Trouble walking", "symptoms3": "Paralysis", "symptoms4": "Depression", "symptoms5": "Convulsion", "Dangerous": "Yes"},
+    {"AnimalName": "Horse", "disease1": "Fever", "desease2": "Abortion", "symptoms3": "Kidney failure", "symptoms4": "Inflammation of eye", "symptoms5": "Eye redness", "Dangerous": "Yes"},
+    {"AnimalName": "Horse", "disease1": "Small red bumps", "desease2": "Pneumonia", "symptoms3": "Septic Arthritis", "symptoms4": "Skin infection", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "Horse", "disease1": "Fever", "desease2": "Ataxia", "symptoms3": "Aggressiveness", "symptoms4": "Depression", "symptoms5": "Obscure Lameness", "Dangerous": "Yes"},
+    {"AnimalName": "Horse", "disease1": "Ring shaped Lesion", "desease2": "Round patches", "symptoms3": "Dry skin", "symptoms4": "Size of lesions vary", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "Horse", "disease1": "Fever", "desease2": "Diarrhea", "symptoms3": "loss of appetite", "symptoms4": "Colic", "symptoms5": "Weakness", "Dangerous": "Yes"},
+    {"AnimalName": "Horse", "disease1": "Fever", "desease2": "Depression", "symptoms3": "loss of appetite", "symptoms4": "Stumbling", "symptoms5": "Ataxia", "Dangerous": "Yes"},
+    {"AnimalName": "Turtle", "disease1": "Bubbles in the mouth", "desease2": "Wheezing", "symptoms3": "loss of appetite", "symptoms4": "Lethargy", "symptoms5": "Nasal Discharge", "Dangerous": "Yes"},
+    {"AnimalName": "Turtle", "disease1": "Changes in outer layer skin", "desease2": "Swelling of eye", "symptoms3": "loss of appetite", "symptoms4": "Lethargy", "symptoms5": "Respiratory infection", "Dangerous": "Yes"},
+    {"AnimalName": "Turtle", "disease1": "Red Tinge", "desease2": "Slim over the shell", "symptoms3": "Bad smell", "symptoms4": "Easily damage shell", "symptoms5": "Flaking of the Scutes", "Dangerous": "Yes"},
+    {"AnimalName": "Turtle", "disease1": "Passing of undigested food", "desease2": "Diarrhea", "symptoms3": "Vomiting", "symptoms4": "Gas or bloating", "symptoms5": "Dehydration", "Dangerous": "Yes"},
+    {"AnimalName": "Hamster", "disease1": "Smell", "desease2": "Diarrhea", "symptoms3": "loss of appetite", "symptoms4": "Excess sleeping", "symptoms5": "Folded Ears", "Dangerous": "Yes"},
+    {"AnimalName": "Hamster", "disease1": "Loss of activity", "desease2": "Rough coat", "symptoms3": "loss of appetite", "symptoms4": "Weight loss", "symptoms5": "Eventually death", "Dangerous": "Yes"},
+    {"AnimalName": "Hamster", "disease1": "Fever", "desease2": "Diarrhea", "symptoms3": "Vomiting", "symptoms4": "Dehydration", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "Hamster", "disease1": "Bald patches", "desease2": "Hair loss", "symptoms3": "Crusty", "symptoms4": "Flaky", "symptoms5": "Red lesion from bald patches", "Dangerous": "Yes"},
+    {"AnimalName": "Hamster", "disease1": "Poor condition", "desease2": "Enlarged lymph nodes", "symptoms3": "Diarrhea", "symptoms4": "Weight loss", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "Hamster", "disease1": "Fever", "desease2": "Chills", "symptoms3": "Coughing", "symptoms4": "Progressive weakness", "symptoms5": "Joint Pain", "Dangerous": "Yes"},
+    {"AnimalName": "Hamster", "disease1": "Heavy infection", "desease2": "Diarrhea", "symptoms3": "Vitamin and minerals defiency", "symptoms4": "Weight loss", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "Lion", "disease1": "Fever", "desease2": "Diarrhea", "symptoms3": "Muscle weakness", "symptoms4": "Muscle pain", "symptoms5": "Abdonormal discomfort", "Dangerous": "Yes"},
+    {"AnimalName": "Lion", "disease1": "Fever", "desease2": "Chills", "symptoms3": "Headache", "symptoms4": "Nausea", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "Lion", "disease1": "Thicked skin", "desease2": "Hair tining", "symptoms3": "Hair loss", "symptoms4": "Scabbing", "symptoms5": "Itchiness", "Dangerous": "Yes"},
+    {"AnimalName": "Lion", "disease1": "Facial edema", "desease2": "Loss of earing", "symptoms3": "Vomiting", "symptoms4": "Head ache", "symptoms5": "Throat and Ear pain", "Dangerous": "Yes"},
+    {"AnimalName": "Lion", "disease1": "General malaise", "desease2": "Hepatic failure", "symptoms3": "Vomiting", "symptoms4": "Weight loss", "symptoms5": "Abdonormal pain", "Dangerous": "Yes"},
+    {"AnimalName": "Lion", "disease1": "Upset stomach", "desease2": "Loss of appetite", "symptoms3": "Nause", "symptoms4": "Weight loss", "symptoms5": "Abdonormal pain", "Dangerous": "Yes"},
+    {"AnimalName": "Lion", "disease1": "Fever", "desease2": "Muscle Loss", "symptoms3": "Skeleten pain", "symptoms4": "Weight loss", "symptoms5": "Wasting", "Dangerous": "Yes"},
+    {"AnimalName": "Lion", "disease1": "Oedema", "desease2": "Swelling of face or leg", "symptoms3": "Swelling of neck", "symptoms4": "Weight loss", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "Lion", "disease1": "Poor growth", "desease2": "Short stature", "symptoms3": "Enlargement of bones", "symptoms4": "Lameness", "symptoms5": "Weigth bearing long bones", "Dangerous": "Yes"},
+    {"AnimalName": "Lion", "disease1": "Fever", "desease2": "Chills", "symptoms3": "Sweat", "symptoms4": "Head ache", "symptoms5": "Fatique", "Dangerous": "Yes"},
+    {"AnimalName": "Lion", "disease1": "Fever", "desease2": "Loss of appetite", "symptoms3": "Weakness", "symptoms4": "Weight loss", "symptoms5": "Vomitting", "Dangerous": "Yes"},
+    {"AnimalName": "Lion", "disease1": "Dullness", "desease2": "Lacrimation", "symptoms3": "Coughing", "symptoms4": "Diarrhea", "symptoms5": "Seizures", "Dangerous": "Yes"},
+    {"AnimalName": "Lion", "disease1": "Vomiting", "desease2": "Bloody diarrhea", "symptoms3": "Lethargy", "symptoms4": "Dehydration", "symptoms5": "Anorexia", "Dangerous": "Yes"},
+    {"AnimalName": "Lion", "disease1": "Fever", "desease2": "Uncharacteristic hiding", "symptoms3": "Depression", "symptoms4": "Dehydration", "symptoms5": "Stopped eat", "Dangerous": "Yes"},
+    {"AnimalName": "Lion", "disease1": "Fever", "desease2": "Poor coat condition", "symptoms3": "Infection of the skin", "symptoms4": "Weight loss", "symptoms5": "Fatique", "Dangerous": "Yes"},
+    {"AnimalName": "Lion", "disease1": "Weakness", "desease2": "Stiffness", "symptoms3": "Trembling", "symptoms4": "White mark on the muscle", "symptoms5": "Loss of vitamin E", "Dangerous": "Yes"},
+    {"AnimalName": "Fox", "disease1": "Partial Paralysis", "desease2": "Staggering as drunk", "symptoms3": "Self Mutilation", "symptoms4": "Acting aggressive", "symptoms5": "Acting unnaturally tame", "Dangerous": "Yes"},
+    {"AnimalName": "Fox", "disease1": "Fever", "desease2": "Tiredness", "symptoms3": "Headache", "symptoms4": "Skin rashes", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "Fox", "disease1": "Thick Crusting", "desease2": "Itchiness", "symptoms3": "Hair loss", "symptoms4": "Watery eye", "symptoms5": "Pain", "Dangerous": "Yes"},
+    {"AnimalName": "Fox", "disease1": "Constant pacing", "desease2": "Facial muscle twitching", "symptoms3": "abnormalities", "symptoms4": "Blindness", "symptoms5": "Muscle pain", "Dangerous": "Yes"}
+];
+
+function searchDiagnostic() {
+  const animal = document.getElementById('animal').value.trim().toLowerCase();
+  const condition = document.getElementById('condition').value.trim().toLowerCase();
+  const output = document.getElementById('results');
+
+  if (!animal || !condition) {
+    output.innerHTML = '<p style="text-align:center; color:var(--text-light); font-size:1.1rem;">Please enter both animal and condition for accurate analysis.</p>';
+    return;
+  }
+
+  const results = database.filter(item => {
+    const text = [
+      item.AnimalName.toLowerCase(),
+      item.disease1.toLowerCase(),
+      item.desease2.toLowerCase()
+    ].join(' ');
+
+    return text.includes(animal) && text.includes(condition);
+  });
+
+  if (results.length === 0) {
+    output.innerHTML = `
+      <div style="text-align:center; color:var(--text-light); padding:2rem;">
+        <p>No matching patterns found.</p>
+        <small>Try keywords like "dog" + "fever" or "cat" + "diarrhea".</small>
+      </div>`;
+    return;
+  }
+
+  output.innerHTML = `
+    <p style="color:var(--text-light); margin-bottom:2rem; text-align:center;">
+      Found <strong style="color:var(--accent)">${results.length}</strong> matching pattern(s).
+    </p>
+  ` + results.map(r => `
+    <div class="result-item">
+      <div class="animal-name">${r.AnimalName}</div>
+      
+      <div class="symptoms">
+        <span class="symptom-tag">${r.symptoms3}</span>
+        <span class="symptom-tag">${r.symptoms4}</span>
+        <span class="symptom-tag">${r.symptoms5}</span>
+      </div>
+
+      ${r.Dangerous === 'Yes' ? `
+        <div class="warning">
+          ⚠️ High risk detected. Immediate veterinary attention recommended.
+        </div>
+      ` : ''}
+    </div>
+  `).join('');
+}
+
+// Enter key for diagnostic
+document.querySelectorAll('.inputs input').forEach(el => {
+  el.addEventListener('keypress', e => {
+    if (e.key === 'Enter') searchDiagnostic();
+  });
+});
+
+// === Social Part ===
+let posts = JSON.parse(localStorage.getItem('pawbook_posts')) || [];
+
+// Elements
+const postText = document.getElementById('postText');
+const postImage = document.getElementById('postImage');
+const submitPost = document.getElementById('submitPost');
+const postsContainer = document.getElementById('postsContainer');
+
+// Enable/disable post button
+postText.oninput = () => {
+  submitPost.disabled = !postText.value.trim();
+};
+
+// Render posts
+function renderPosts() {
+  postsContainer.innerHTML = '';
+
+  if (posts.length === 0) {
+    postsContainer.innerHTML = '<p class="no-posts">No posts yet — be the first to share your pet! 🐶🐱</p>';
+    return;
+  }
+
+  posts.forEach((post, index) => {
+    const time = new Date(post.timestamp).toLocaleString();
+
+    postsContainer.innerHTML += `
+      <div class="post">
+        <div class="post-header">
+          <div class="avatar" style="background-image:url('${post.userAvatar || ''}');"></div>
+          <div>
+            <div class="post-username">${post.username}</div>
+            <div class="post-time">${time}</div>
+          </div>
+        </div>
+
+        <div class="post-content">
+          <p>${post.text.replace(/\n/g, '<br>')}</p>
+          ${post.image ? `<img src="${post.image}" class="post-image" alt="pet photo">` : ''}
+        </div>
+
+        <div class="post-actions-bar">
+          <button class="action-btn ${post.likes > 0 ? 'liked' : ''}" onclick="likePost(${index})">
+            ❤️ ${post.likes || 0}
+          </button>
+          <button class="action-btn">💬 Comment</button>
+          <button class="action-btn">🔗 Share</button>
+        </div>
+      </div>
+    `;
+  });
+}
+
+// Add new post
+submitPost.onclick = () => {
+  const text = postText.value.trim();
+  if (!text) return;
+
+  const file = postImage.files[0];
+  let imageUrl = null;
+
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      imageUrl = e.target.result;
+      savePost(text, imageUrl);
+    };
+    reader.readAsDataURL(file);
+  } else {
+    savePost(text, null);
+  }
+};
+
+function savePost(text, image) {
+  posts.unshift({
+    username: "Pet Lover",
+    userAvatar: "",
+    text,
+    image,
+    likes: 0,
+    timestamp: Date.now()
+  });
+
+  localStorage.setItem('pawbook_posts', JSON.stringify(posts));
+  postText.value = '';
+  postImage.value = '';
+  submitPost.disabled = true;
+  renderPosts();
+}
+
+// Like post
+function likePost(index) {
+  posts[index].likes = (posts[index].likes || 0) + 1;
+  localStorage.setItem('pawbook_posts', JSON.stringify(posts));
+  renderPosts();
+}
+
+// Initial render
+renderPosts();
+</script>
+</body>
+</html>
